@@ -2,7 +2,7 @@
 
 Connect your AI assistant to your [Lucra Tax](https://app.lucra.tax) account. Lucra Tax is a money manager that keeps one ledger of your bank and card transactions and statements. You can upload receipts and invoices, and Lucra Tax removes duplicates automatically by matching them against the statement data. You create tax profiles, with support for multiple businesses and rental properties. Transactions are given merchants and categories, and you assign them to those businesses and properties.
 
-This plugin lets an assistant read that ledger, answer questions about it, and do the review work with you. The assistant can upload receipts, invoices and bank statements in a wide variety of formats. Every transaction change the assistant makes is tracked in a transaction event history and can be undone in Lucra Tax.
+This plugin lets an assistant read that ledger, answer questions about it, and do the review work with you. The assistant can upload receipts, invoices and bank statements in a wide variety of formats. Every transaction change the assistant makes is tracked in a transaction event history and can be undone by the assistant.
 
 The plugin talks to Lucra's hosted MCP server at `https://app.lucra.tax/mcp`. You sign in through your browser and approve the connection. There are no API keys to create or paste.
 
@@ -106,7 +106,7 @@ Without calendar access it works the same way from dates you give it: "I was in 
 
 - Every change, whether made in Lucra, by the assistant or by a bank sync, is recorded in your change history.
 - The assistant can list that history and show the before and after values of any change.
-- You undo a change from Lucra itself, with the Undo button. The assistant can show you exactly what an undo would restore.
+- The assistant can undo a change, and can show you exactly what an undo would restore before it does. You can also undo a change yourself in Lucra, with the Undo button.
 
 ## Custom reports
 
@@ -182,7 +182,7 @@ Every assistant you have connected is listed on the Integrations page in Lucra T
 
 - Authorization is OAuth. The assistant never sees your Lucra password or your bank credentials.
 - The assistant works only with the account you signed in to and approved.
-- Changes the assistant makes appear in your change history alongside your own, and you can undo them in Lucra.
+- Changes the assistant makes appear in your change history alongside your own, and they can be undone, by the assistant or by you in Lucra.
 
 ## Repository layout
 
