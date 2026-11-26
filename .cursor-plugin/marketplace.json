@@ -1,10 +1,10 @@
 {
-  "name": "lucra",
+  "name": "lucra-tax",
   "owner": {
-    "name": "Lucra"
+    "name": "LucraTax"
   },
   "metadata": {
-    "description": "Lucra plugins for AI assistants",
+    "description": "LucraTax plugins for AI assistants",
     "version": "0.1.0"
   },
   "plugins": [

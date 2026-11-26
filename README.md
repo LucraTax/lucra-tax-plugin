@@ -1,6 +1,8 @@
 # Lucra Tax plugin
 
-Connect your AI assistant to your [Lucra Tax](https://app.lucra.tax) account. Lucra Tax keeps one ledger of your bank and card transactions, statements, receipts and invoices, and sorts it into the income and deductions your tax return needs. This plugin lets an assistant read that ledger, answer questions about it, and do the review work with you.
+Connect your AI assistant to your [Lucra Tax](https://app.lucra.tax) account. Lucra Tax is a money manager that keeps one ledger of your bank and card transactions and statements. You can upload receipts and invoices, and Lucra Tax removes duplicates automatically by matching them against the statement data. You create tax profiles, with support for multiple businesses and rental properties. Transactions are given merchants and categories, and you assign them to those businesses and properties.
+
+This plugin lets an assistant read that ledger, answer questions about it, and do the review work with you. The assistant can upload receipts, invoices and bank statements in a wide variety of formats. Every transaction change the assistant makes is tracked in a transaction event history and can be undone in Lucra Tax.
 
 The plugin talks to Lucra's hosted MCP server at `https://app.lucra.tax/mcp`. You sign in through your browser and approve the connection. There are no API keys to create or paste.
 
@@ -15,7 +17,7 @@ Lucra Tax supports Canadian and US filers. You tell Lucra what applies to you, a
 - **Employees** with deductible employment expenses (Canada).
 - **Anyone tracking personal finances**, with medical expenses, donations and child care expenses always available.
 
-Home office and vehicle expenses can be shared across the activities that use them.
+Home office and vehicle expenses can be tracked, and their deductions apportioned based on usage.
 
 ### Tax forms
 
@@ -40,6 +42,8 @@ Home office and vehicle expenses can be shared across the activities that use th
 - "Put last month's restaurant receipts under meals and entertainment."
 - "These are personal, don't claim them."
 - "How much did I spend on software this year, month by month?"
+- "Show me my top five merchants by spending over the past year."
+- "Find my business trips this year in my calendar and mark their travel expenses as business."
 - "Upload this statement and tell me what it added."
 - "Add a $40 cash expense for parking yesterday."
 - "What changed in my transactions today?"
@@ -60,7 +64,7 @@ Tax type, income or deduction type and category changes count toward the free re
 ### Find and summarise transactions
 
 - List transactions filtered by merchant, category, account, tax type, date range, amount or free text.
-- Calculate totals, counts and trends with Lucra's reporting API, which queries your transactions together with their merchants, categories, category groups and accounts. Month-by-month series, spending by category and spending by merchant come from here, so the figures are computed by Lucra, not added up by the assistant.
+- Calculate totals, counts and trends over your transactions. See [Custom reports](#custom-reports).
 - Report amounts in each transaction's own currency or converted to your base currency (CAD for a Canadian account, USD for a US one).
 - Export the matching transactions as a CSV file, with their tax type and income or deduction type. Export needs an active Lucra Tax subscription.
 
@@ -87,11 +91,47 @@ Tax type, income or deduction type and category changes count toward the free re
 
 Lucra reads each file and works out whether it is a statement, a receipt or an invoice. A photo or scan that holds several receipts is split into one receipt each. A file you have already uploaded is recognised and not added again, and a receipt is paired with the bank or card charge it belongs to, so the same purchase is not counted twice. The assistant can separate a pair that was matched wrongly.
 
+### Find the expenses from a trip
+
+If your assistant can also read your calendar, it can do the travel review for you:
+
+1. It finds the trips you took in a period from your calendar.
+2. It asks you which of them were for business, and for which business.
+3. For each business trip, it searches your transactions between the trip's dates in the travel-related categories, such as flights, hotels, meals, taxis and car rental.
+4. It shows you what it found, then marks those transactions as expenses of that business.
+
+Without calendar access it works the same way from dates you give it: "I was in Toronto for a client from March 3 to 7."
+
 ### See what changed
 
 - Every change, whether made in Lucra, by the assistant or by a bank sync, is recorded in your change history.
 - The assistant can list that history and show the before and after values of any change.
 - You undo a change from Lucra itself, with the Undo button. The assistant can show you exactly what an undo would restore.
+
+## Custom reports
+
+Lucra Tax has an analytics layer built for assistants. Instead of reading transactions one by one and adding them up, the assistant asks Lucra for the dataset it needs, and Lucra computes it. The figures are therefore exact, and a report over years of transactions takes one request.
+
+Ask for a report in plain words:
+
+- "Show me my transactions for the last six months, grouped by category."
+- "Show me my top five expenses by merchant in the past year."
+- "Chart my income and expenses by quarter for the last two years."
+- "Which account do I spend the most from, and on what?"
+- "How many transactions still have no receipt, by month?"
+- "What did I spend in US dollars this year, converted to Canadian dollars?"
+
+What a report can be built from:
+
+- **What is measured:** the number of transactions, their total in the currency each was made in, or their total converted to your base currency (CAD for a Canadian account, USD for a US one).
+- **How it is grouped:** by category, by category group, by merchant, by account or institution, by expense, income or transfer, by currency, by receipt status, or by where the transaction came from (bank connection, statement, receipt, manual entry). Groupings can be combined, such as category within account.
+- **Over what time:** any date range, as one total or as a series by day, week, month, quarter or year, with empty periods filled in.
+- **Which transactions:** filtered by any of the above, by amount or by description.
+- **How it is ranked:** sorted by any figure and cut to the top or bottom few, which is how "top five merchants" is answered.
+
+The assistant first asks Lucra what data is available, and Lucra checks each request and suggests a correction when it does not fit, so reports are not built on guessed field names.
+
+Reports do not group by tax type or by income or deduction type yet. To see what is claimed under a tax type, the assistant lists the transactions with that filter instead.
 
 ## Getting your data into Lucra Tax
 
