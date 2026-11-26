@@ -9,9 +9,9 @@
   },
   "plugins": [
     {
-      "name": "lucra-money",
-      "source": "./plugins/lucra-money",
-      "description": "Connect your AI assistant to your Lucra Money transactions"
+      "name": "lucra-tax",
+      "source": "./plugins/lucra-tax",
+      "description": "Connect your AI assistant to your Lucra Tax transactions"
     }
   ]
 }
