@@ -316,7 +316,11 @@ async function main() {
       continue;
     }
 
-    const manifestPath = path.join(pluginDir, ".cursor-plugin", "plugin.json");
+    // A plugin has either a Cursor manifest or, as an Agent Plugin, a root plugin.json.
+    const cursorManifestPath = path.join(pluginDir, ".cursor-plugin", "plugin.json");
+    const manifestPath = (await pathExists(cursorManifestPath))
+      ? cursorManifestPath
+      : path.join(pluginDir, "plugin.json");
     const pluginManifest = await readJsonFile(manifestPath, `${entry.name} plugin manifest`);
     if (!pluginManifest) {
       continue;
@@ -336,7 +340,8 @@ async function main() {
 
     const manifestFields = ["logo", "rules", "skills", "agents", "commands", "hooks", "mcpServers"];
     for (const field of manifestFields) {
-      const values = extractPathValues(pluginManifest[field]);
+      // Cursor merges the marketplace entry with the manifest, so a path can come from either.
+      const values = extractPathValues(pluginManifest[field] ?? entry[field]);
       for (const value of values) {
         await validateReferencedPath(pluginDir, field, value, entry.name);
       }

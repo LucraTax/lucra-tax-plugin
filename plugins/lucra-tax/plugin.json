@@ -1,0 +1,47 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "lucra-tax",
+  "version": "0.1.0",
+  "description": "Connect your AI assistant to Lucra Tax. Review transactions for tax, assign tax types and income or deduction types, categorise, upload statements and receipts, and get totals from your own ledger.",
+  "author": {
+    "name": "LucraTax",
+    "url": "https://lucra.tax"
+  },
+  "homepage": "https://lucra.tax",
+  "repository": "https://github.com/LucraTax/lucra-tax-plugin",
+  "license": "MIT",
+  "keywords": [
+    "tax",
+    "transactions",
+    "bookkeeping",
+    "expenses",
+    "deductions",
+    "receipts",
+    "self-employed",
+    "mcp"
+  ],
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Lucra Tax",
+        "shortDescription": "TODO(#2539)",
+        "longDescription": "TODO(#2539): tasks, intended users and limitations, at most 4000 characters.",
+        "developerName": "LucraTax",
+        "category": "TODO(#2539)",
+        "capabilities": [
+          "TODO(#2539)"
+        ],
+        "websiteURL": "TODO(#2539)",
+        "supportURL": "TODO(#2539)",
+        "privacyPolicyURL": "TODO(#2539)",
+        "termsOfServiceURL": "TODO(#2539)",
+        "defaultPrompt": [
+          "TODO(#2539)"
+        ],
+        "composerIcon": "./assets/logo.svg",
+        "logo": "./assets/logo.svg"
+      },
+      "onboardingSkill": "./skills/lucra-get-started/SKILL.md"
+    }
+  }
+}
