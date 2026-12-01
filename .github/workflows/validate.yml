@@ -17,3 +17,4 @@ jobs:
         with:
           node-version: 22
       - run: node scripts/validate-template.mjs
+      - run: node scripts/validate-package.mjs

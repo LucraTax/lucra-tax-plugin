@@ -106,7 +106,7 @@ Without calendar access it works the same way from dates you give it: "I was in 
 
 - Every change, whether made in Lucra, by the assistant or by a bank sync, is recorded in your change history.
 - The assistant can list that history and show the before and after values of any change.
-- The assistant can undo a change, and can show you exactly what an undo would restore before it does. You can also undo a change yourself in Lucra, with the Undo button.
+- The assistant can undo the most recent change when you ask, and tells you exactly what the undo will restore before it does. To go back further, it undoes changes one at a time, newest first. You can also undo a change yourself in Lucra, with the Undo button.
 
 ## Custom reports
 
@@ -150,7 +150,7 @@ You need a Lucra Tax account. Create one at [app.lucra.tax](https://app.lucra.ta
 
 ### Cursor
 
-Install the Lucra Tax plugin. The first time the assistant uses Lucra, Cursor opens a browser window: sign in to Lucra Tax, review what the assistant is asking for, and approve. You are returned to Cursor, connected.
+Install the Lucra Tax plugin. The first time the assistant uses Lucra, Cursor opens a browser sign-in and asks for your consent: sign in to Lucra Tax, review what the assistant is asking for, and approve. You are returned to Cursor, connected. Then ask the assistant to "get started with Lucra" and it checks the connection and suggests what to try first.
 
 To add the server by hand instead, put this in `~/.cursor/mcp.json`:
 
@@ -187,20 +187,56 @@ Every assistant you have connected is listed on the Integrations page in Lucra T
 ## Repository layout
 
 ```text
-.cursor-plugin/marketplace.json     marketplace manifest
+.cursor-plugin/marketplace.json     marketplace manifest (Cursor)
 plugins/lucra-tax/                  the Lucra Tax plugin
-  .cursor-plugin/plugin.json        plugin manifest
-  mcp.json                          MCP server definition
-  skills/                           skills shipped with the plugin
-  assets/logo.svg                   marketplace logo
-scripts/validate-template.mjs       manifest and frontmatter checks
+  plugin.json                       plugin manifest, read by Cursor and ChatGPT
+  mcp.json                          the Lucra MCP server
+  skills/lucra-get-started/         onboarding skill
+  skills/lucra-transactions/        how to review and edit transactions (a copy, see below)
+  assets/logo.svg                   logo
+scripts/validate-template.mjs       Cursor manifest and frontmatter checks
+scripts/validate-package.mjs        ChatGPT package checks
+scripts/sync-skills.mjs             copies the packaged skills from their source
 ```
 
 This repository was generated from [cursor/plugin-template](https://github.com/cursor/plugin-template). Validate a change before opening a pull request:
 
 ```bash
 node scripts/validate-template.mjs
+node scripts/validate-package.mjs
 ```
+
+Listing copy for ChatGPT that is not written yet is marked `TODO` in `plugin.json`. The package check lists those fields as a reminder. Before a submission, run it with `--release`, which fails while any remain:
+
+```bash
+node scripts/validate-package.mjs --release
+```
+
+### One manifest for Cursor and ChatGPT
+
+`plugin.json` and `mcp.json` are in the [Agent Plugins](https://agent-plugins.org) format, which both Cursor and ChatGPT read, so there is one copy of each. ChatGPT's listing details sit in `plugin.json` under `extensions.com.openai`, which Cursor ignores. The format has no logo field, so Cursor takes the logo from the plugin's entry in `.cursor-plugin/marketplace.json`.
+
+The ChatGPT submission is a ZIP of `plugins/lucra-tax/`, so that folder holds no lifecycle hooks and no app references, which ChatGPT does not accept.
+
+### The transactions skill is a copy
+
+`skills/lucra-transactions/` is copied from Lucra's application repository, where the MCP server serves the same files. Do not edit it here. Change the source, then run:
+
+```bash
+node scripts/sync-skills.mjs <path to a lucra.money checkout>
+```
+
+Before a submission, confirm the copy still matches the source:
+
+```bash
+node scripts/sync-skills.mjs --check <path to a lucra.money checkout>
+```
+
+### Releases
+
+The version is a [semantic version](https://semver.org), and it is set in `plugin.json`. Raise it for every change that is submitted to a marketplace, and tag the commit that was submitted `v<version>`.
+
+Any change to a skill file needs a new ZIP and a new review by ChatGPT before it reaches ChatGPT users, so batch skill changes into a release instead of submitting each one. Changes to the tools the MCP server offers do not need a new ZIP.
 
 ## Licence
 
