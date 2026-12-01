@@ -5,7 +5,18 @@ Every change the app or these tools make records a history event, bank syncs (`p
 - `list_history_events` lists events newest first: type, description, actor, when, how many transactions, and their ids (the first 100; `transaction_ids_truncated` says whether there are more). Filter by `transaction_ids` (events that touched any of them), a `date_start`/`date_end` range on the event time (UTC calendar days) and/or `since` (an ISO timestamp, inclusive). Undo events carry `undone_event_id`, the event they reverted.
 - `get_history_event` shows one event as the Undo dialog does: for each transaction, `before` (the values an undo would restore) and `after` (the current values), plus `state`. Rows in state `not_undoable` were changed again since and would be skipped by an undo. An undo event has no rows of its own; follow its `undone_event_id`.
 
-Use these to answer "what changed", to check your own bulk update, or to show the user exactly what an undo would revert. Undo itself is done in the app.
+Use these to answer "what changed", to check your own bulk update, or to show the user exactly what an undo would revert.
+
+## Undoing a change
+
+`undo_history_event` with an `event_id` does what the app's Undo button does, under the same rules.
+
+- **Only when the user asks.** Never undo on your own, not even to correct a mistake of yours: say what happened and let the user decide.
+- **Say what will be restored first.** Call `get_history_event` on the event and tell the user which transactions go back to which values, and which rows are `not_undoable` and will be left as they are. Then undo.
+- **Newest first.** Only the most recent undoable change can be undone, whoever made it. For any other event the call is refused with `EVENT_NOT_NEXT_UNDO`, and the message names the event that has to be undone first. Tell the user what that newer change is, and undo it only if they agree; to walk back several changes, undo them one at a time, newest first.
+- **What cannot be undone:** automatic changes (bank syncs, exchange rate updates and the others listed under "Automatic changes" below), an event that was already undone, and an undo itself. These are refused with `EVENT_NOT_UNDOABLE` and nothing changes. There is no redo: to bring a change back after undoing it, make it again with the update tools.
+- **Report the result.** `restored_transaction_ids` are the transactions put back; `skipped` lists the ones left alone and why (an automatic change such as a bank sync touched them since, or they were removed); `undo_event_id` is the new `undo` event. Undoing an `add_transaction` removes the transaction, returned as `removed_transaction_ids`. Tell the user what was restored and what was skipped.
+- **Free review updates:** an undo is not counted, and undoing a counted update does not give it back.
 
 ## Webhook events
 
