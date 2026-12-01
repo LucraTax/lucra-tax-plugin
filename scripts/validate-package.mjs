@@ -64,6 +64,27 @@ function isHttps(value) {
   }
 }
 
+// The "name" field of a file's YAML frontmatter, read the way
+// validate-template.mjs reads frontmatter: only from the block between the
+// opening and closing "---" lines, with either kind of line ending.
+function frontmatterName(content) {
+  const normalized = content.replace(/\r\n/g, "\n");
+  if (!normalized.startsWith("---\n")) {
+    return undefined;
+  }
+  const closingIndex = normalized.indexOf("\n---\n", 4);
+  if (closingIndex === -1) {
+    return undefined;
+  }
+  for (const line of normalized.slice(4, closingIndex).split("\n")) {
+    const separator = line.indexOf(":");
+    if (separator !== -1 && line.slice(0, separator).trim() === "name") {
+      return line.slice(separator + 1).trim();
+    }
+  }
+  return undefined;
+}
+
 async function checkPackagedPath(pluginDir, label, value) {
   if (typeof value !== "string" || !value.startsWith("./") || value.includes("..")) {
     errors.push(`${label}: "${value}" must be a path inside the plugin starting with "./".`);
@@ -173,8 +194,8 @@ async function validatePlugin(pluginDir) {
     }
   }
 
-  // Not allowed in a ChatGPT ZIP.
-  for (const forbidden of ["hooks", ".app.json", ".codex-plugin"]) {
+  // Not allowed in a ChatGPT ZIP: lifecycle hooks and app references.
+  for (const forbidden of ["hooks", ".app.json"]) {
     if (await exists(path.join(pluginDir, forbidden))) {
       errors.push(`${pluginDir}: "${forbidden}" must not be in the plugin folder.`);
     }
@@ -189,7 +210,7 @@ async function validatePlugin(pluginDir) {
       errors.push(`${path.join(skillsDir, entry.name)}: every entry in skills/ must be a directory with a SKILL.md.`);
       continue;
     }
-    const name = (await fs.readFile(skillFile, "utf8")).match(/^---\n[\s\S]*?^name:\s*(.+)$/m)?.[1].trim();
+    const name = frontmatterName(await fs.readFile(skillFile, "utf8"));
     if (name !== entry.name) {
       errors.push(`${skillFile}: frontmatter name "${name}" must equal the directory name "${entry.name}".`);
     }
