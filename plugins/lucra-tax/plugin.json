@@ -24,19 +24,25 @@
     "com.openai": {
       "interface": {
         "displayName": "Lucra Tax",
-        "shortDescription": "TODO(#2539)",
-        "longDescription": "TODO(#2539): tasks, intended users and limitations, at most 4000 characters.",
+        "shortDescription": "Review transactions for tax",
+        "longDescription": "Lucra Tax keeps one ledger of your bank and card transactions, statements, receipts and invoices, and sorts it into the income and deductions your tax return needs. With this plugin the assistant reads that ledger, answers questions about it, and does the review work with you. Ask it which transactions still need a tax review, and have it assign them to a business, a rental property or another part of your return, pick the income or deduction line each one claims, split a transaction between business and personal use, or mark it as personal. It can set categories and merchants on one transaction or many at once, add a cash expense, upload statements, receipts and invoices and tell you what they added, and report totals and trends by category, merchant, account or period. Before a change that covers many transactions it tells you how many it will touch. Every change is recorded in your change history and can be undone by the assistant: only when you ask, and newest change first. Lucra Tax is for Canadian and US filers: self-employed people and unincorporated businesses, rental property owners, farmers, corporations, employees with deductible expenses, and anyone tracking personal deductions such as medical expenses and donations. You need a Lucra Tax account, and the assistant works only with the account you sign in to and approve. Bank and credit card accounts are linked in Lucra Tax itself, not through the assistant. Reports cannot yet be grouped by tax type or by income or deduction type.",
         "developerName": "LucraTax",
-        "category": "TODO(#2539)",
+        "category": "Finance",
         "capabilities": [
-          "TODO(#2539)"
+          "Read transactions, accounts and change history",
+          "Assign tax types and income or deduction types",
+          "Set categories and merchants",
+          "Upload statements, receipts and invoices",
+          "Report totals and trends"
         ],
-        "websiteURL": "TODO(#2539)",
-        "supportURL": "TODO(#2539)",
-        "privacyPolicyURL": "TODO(#2539)",
-        "termsOfServiceURL": "TODO(#2539)",
+        "websiteURL": "https://lucra.tax",
+        "supportURL": "https://help.lucra.tax",
+        "privacyPolicyURL": "https://app.lucra.tax/auth/docs/privacy",
+        "termsOfServiceURL": "https://app.lucra.tax/auth/docs/tos",
         "defaultPrompt": [
-          "TODO(#2539)"
+          "Which transactions still need a tax review?",
+          "List my expenses this month.",
+          "Upload this statement and tell me what it added."
         ],
         "composerIcon": "./assets/logo.svg",
         "logo": "./assets/logo.svg"

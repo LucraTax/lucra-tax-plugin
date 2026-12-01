@@ -106,7 +106,7 @@ Without calendar access it works the same way from dates you give it: "I was in 
 
 - Every change, whether made in Lucra, by the assistant or by a bank sync, is recorded in your change history.
 - The assistant can list that history and show the before and after values of any change.
-- The assistant can undo a change, and can show you exactly what an undo would restore before it does. You can also undo a change yourself in Lucra, with the Undo button.
+- The assistant can undo the most recent change when you ask, and tells you exactly what the undo will restore before it does. To go back further, it undoes changes one at a time, newest first. You can also undo a change yourself in Lucra, with the Undo button.
 
 ## Custom reports
 
