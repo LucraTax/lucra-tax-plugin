@@ -27,6 +27,9 @@ const REQUIRED_INTERFACE = [
 ];
 const URL_FIELDS = ["websiteURL", "supportURL", "privacyPolicyURL", "termsOfServiceURL"];
 const ASSET_FIELDS = ["logo", "logoDark", "composerIcon", "composerIconDark"];
+const POSITIVE_FIELDS = ["description", "prompt", "tools_triggered", "expected_behavior"];
+const OPTIONAL_POSITIVE_FIELDS = ["file_attachment_urls", "expected_output_url"];
+const NEGATIVE_FIELDS = ["description", "prompt"];
 
 // Listing copy that is not written yet is a string starting with TODO. It is
 // reported as a warning, and as an error with --release, which is how the
@@ -90,6 +93,96 @@ async function checkPackagedPath(pluginDir, label, value) {
     errors.push(`${label}: "${value}" must be a path inside the plugin starting with "./".`);
   } else if (!(await exists(path.join(pluginDir, value)))) {
     errors.push(`${label}: "${value}" does not exist.`);
+  }
+}
+
+// Every tool name written in backticks in the packaged skills. A test case that
+// names a tool outside this list has probably misspelled it.
+async function toolNamesInSkills(pluginDir) {
+  const skillsDir = path.join(pluginDir, "skills");
+  const names = new Set();
+  if (!(await exists(skillsDir))) {
+    return names;
+  }
+  for (const entry of await fs.readdir(skillsDir, { withFileTypes: true, recursive: true })) {
+    if (entry.isFile() && entry.name.endsWith(".md")) {
+      const content = await fs.readFile(path.join(entry.parentPath, entry.name), "utf8");
+      for (const match of content.matchAll(/`([a-z]+(?:_[a-z]+)+)`/g)) {
+        names.add(match[1]);
+      }
+    }
+  }
+  return names;
+}
+
+// What OpenAI's review of a plugin with an MCP server needs in the ZIP: five
+// positive test cases, three negative ones and a link to a video walkthrough.
+// Reviewer credentials are typed into the portal and are rejected in a ZIP.
+async function validateReview(pluginDir, manifestPath, openai) {
+  const review = openai.review;
+  const where = `${manifestPath}: review`;
+  if (!review) {
+    errors.push(`${where} is missing.`);
+    return;
+  }
+  for (const field of ["test_credentials", "reviewer_instructions"]) {
+    if (field in review) {
+      errors.push(`${where}.${field} must not be in the package. It is entered in the portal.`);
+    }
+  }
+
+  const video = review.demo_recording_url;
+  if (isPlaceholder(video)) {
+    placeholders.push(`${where}.demo_recording_url`);
+  } else if (!isHttps(video)) {
+    errors.push(`${where}.demo_recording_url must be an HTTPS URL.`);
+  }
+
+  const isText = (value) => typeof value === "string" && value.trim().length > 0;
+  const knownTools = await toolNamesInSkills(pluginDir);
+  const prompts = [];
+  const checkCases = (kind, count, fields) => {
+    const cases = review.test_cases?.[kind];
+    if (!Array.isArray(cases) || cases.length !== count) {
+      errors.push(`${where}.test_cases.${kind} must hold ${count} test cases.`);
+      return;
+    }
+    cases.forEach((testCase, index) => {
+      const label = `${where}.test_cases.${kind}[${index}]`;
+      for (const field of fields) {
+        if (!isText(testCase[field])) {
+          errors.push(`${label}.${field} is required.`);
+        } else if (isPlaceholder(testCase[field])) {
+          placeholders.push(`${label}.${field}`);
+        }
+      }
+      for (const field of Object.keys(testCase)) {
+        if (!fields.includes(field) && !(kind === "positive" && OPTIONAL_POSITIVE_FIELDS.includes(field))) {
+          errors.push(`${label}.${field} is not a field of a ${kind} test case.`);
+        }
+      }
+      if (isText(testCase.prompt)) {
+        prompts.push(testCase.prompt);
+      }
+      // tools_triggered is one comma-separated string, as in OpenAI's examples.
+      if (kind === "positive" && isText(testCase.tools_triggered)) {
+        for (const tool of testCase.tools_triggered.split(",").map((name) => name.trim())) {
+          if (!knownTools.has(tool)) {
+            errors.push(`${label}.tools_triggered names "${tool}", which no packaged skill mentions.`);
+          }
+        }
+      }
+    });
+  };
+  checkCases("positive", 5, POSITIVE_FIELDS);
+  checkCases("negative", 3, NEGATIVE_FIELDS);
+  if (new Set(prompts).size !== prompts.length) {
+    errors.push(`${where}.test_cases: every test case needs its own prompt.`);
+  }
+
+  const countries = openai.publication?.countries;
+  if (countries !== undefined && !(Array.isArray(countries) && countries.every((code) => /^[A-Z]{2}$/.test(code)))) {
+    errors.push(`${manifestPath}: publication.countries must be a list of two-letter uppercase country codes.`);
   }
 }
 
@@ -165,6 +258,9 @@ async function validatePlugin(pluginDir) {
     }
     if (openai?.onboardingSkill !== undefined) {
       await checkPackagedPath(pluginDir, `${manifestPath}: onboardingSkill`, openai.onboardingSkill);
+    }
+    if (openai) {
+      await validateReview(pluginDir, manifestPath, openai);
     }
   }
 

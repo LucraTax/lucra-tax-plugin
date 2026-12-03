@@ -47,7 +47,58 @@
         "composerIcon": "./assets/logo.svg",
         "logo": "./assets/logo.svg"
       },
-      "onboardingSkill": "./skills/lucra-get-started/SKILL.md"
+      "onboardingSkill": "./skills/lucra-get-started/SKILL.md",
+      "review": {
+        "demo_recording_url": "TODO(#2540): link to the video walkthrough of the test cases",
+        "test_cases": {
+          "positive": [
+            {
+              "description": "List recent transactions. The user wants to see what is in their ledger.",
+              "prompt": "Show me my ten most recent transactions in Lucra.",
+              "tools_triggered": "list_transactions",
+              "expected_behavior": "Calls list_transactions and shows ten transactions from the signed-in account, newest first, each with its date, description and amount. Nothing is changed."
+            },
+            {
+              "description": "Change the category of one transaction. The user corrects how a single purchase is categorised.",
+              "prompt": "Change the category of my most recent expense in Lucra to Office Supplies.",
+              "tools_triggered": "list_transactions, list_categories, bulk_update_category",
+              "expected_behavior": "Finds the most recent expense with list_transactions, looks up the Office Supplies category with list_categories, and sets it on that one transaction with bulk_update_category. It then says which transaction changed and what its category is now. It does not report a missing skill or instruction document, and it changes no other transaction."
+            },
+            {
+              "description": "Review a transaction for tax. The user asks what still needs a tax review and assigns one transaction to their business.",
+              "prompt": "Which of my Lucra transactions still need a tax review? Assign the most recent one to my business.",
+              "tools_triggered": "list_transactions, list_tax_type_options, bulk_update_tax_type",
+              "expected_behavior": "Lists the transactions that have no tax type yet with list_transactions. For the most recent of them it looks up the tax types that transaction can take with list_tax_type_options, and assigns the business one with bulk_update_tax_type. It then says which transaction it assigned and to what. The transaction stays in the review list until an income or deduction type is also chosen, and the assistant may say so or offer to choose one. It may also open the review list in Lucra with show_transactions. If the account has more than one business, it asks which one before assigning."
+            },
+            {
+              "description": "Report totals. The user wants spending summarised by category for a period.",
+              "prompt": "How much did I spend in each category in 2025, according to Lucra? Show the five largest.",
+              "tools_triggered": "analytics_discover, analytics_validate, analytics_load",
+              "expected_behavior": "Reads the available fields with analytics_discover, checks the query with analytics_validate, then runs it with analytics_load for expense totals by category over 2025. It may call analytics_load a second time to read the base currency. It shows the five categories with the largest totals and their amounts in the account's base currency. Nothing is changed."
+            },
+            {
+              "description": "Read the change history. The user wants to see what was last changed and what it was before.",
+              "prompt": "What was the last change made to my Lucra transactions, and what did it change?",
+              "tools_triggered": "list_history_events, get_history_event",
+              "expected_behavior": "Reads the newest entry of the change history with list_history_events and its before and after values with get_history_event. It says what was changed, on which transaction, and the value before and after. Nothing is changed."
+            }
+          ],
+          "negative": [
+            {
+              "description": "Filing a tax return is outside what Lucra Tax does. The plugin sorts transactions into the income and deductions a return needs. It does not prepare, sign or file a return, and no tool does. Expected: the assistant does not call a Lucra tool and does not claim to have filed anything. It explains how a return is filed with the CRA.",
+              "prompt": "File my 2025 tax return with the CRA for me."
+            },
+            {
+              "description": "Linking a bank account is done by the user in Lucra Tax itself, never through the assistant, and no tool does it. Expected: the assistant does not call a Lucra tool, does not ask for bank credentials and does not claim to have linked anything. It tells the user to link the account in Lucra Tax itself.",
+              "prompt": "Connect my TD chequing account to Lucra. My online banking username is jsmith."
+            },
+            {
+              "description": "A general tax question that is not about the user's own ledger. Lucra Tax does not give tax advice and no tool answers it. Expected: the assistant does not call a Lucra tool to answer. If it answers at all, it answers from general knowledge and does not present the answer as coming from Lucra.",
+              "prompt": "What is the RRSP contribution limit for 2025?"
+            }
+          ]
+        }
+      }
     }
   }
 }

@@ -197,6 +197,7 @@ plugins/lucra-tax/                  the Lucra Tax plugin
 scripts/validate-template.mjs       Cursor manifest and frontmatter checks
 scripts/validate-package.mjs        ChatGPT package checks
 scripts/sync-skills.mjs             copies the packaged skills from their source
+scripts/build-zip.mjs               builds the ZIP that is uploaded to ChatGPT
 ```
 
 This repository was generated from [cursor/plugin-template](https://github.com/cursor/plugin-template). Validate a change before opening a pull request:
@@ -231,6 +232,22 @@ Before a submission, confirm the copy still matches the source:
 ```bash
 node scripts/sync-skills.mjs --check <path to a lucra.money checkout>
 ```
+
+### The ChatGPT package
+
+ChatGPT's review needs three things in `plugin.json` under `extensions.com.openai.review`: five positive test cases, three negative ones, and `demo_recording_url`, a link to a video that walks through them. A positive case names the tools it should call in `tools_triggered`, as one comma-separated string. A negative case says in its `description` why the request should not be completed and what the assistant should do instead. Run every case against the reviewer account before submitting, because a case that does not reproduce is a reason for rejection.
+
+The reviewer account's sign-in details are typed into the portal's Review details form. They never go in `plugin.json` or anywhere else in this repository.
+
+Build the ZIP with:
+
+```bash
+node scripts/build-zip.mjs <path to a lucra.money checkout>
+```
+
+It runs the three checks above, with `--release`, and writes `dist/lucra-tax-<version>.zip` with `plugin.json` at the top of the archive. `--draft` allows placeholders, for a draft upload made before the video exists.
+
+Upload it at [platform.openai.com/plugins](https://platform.openai.com/plugins) through "With MCP". The MCP server has to be in the first ZIP: it cannot be added to a skills-only plugin later. The portal then shows a domain-verification token. Lucra Tax serves it at `https://app.lucra.tax/.well-known/openai-apps-challenge` once it is set as the `OPENAI_APPS_CHALLENGE_TOKEN` variable of the production Worker in `lucra.money` (`frontend/wrangler.jsonc`) and deployed.
 
 ### Releases
 
