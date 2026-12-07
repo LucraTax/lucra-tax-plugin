@@ -67,7 +67,7 @@
           "positive": [
             {
               "description": "List recent transactions. The user wants to see what is in their ledger.",
-              "prompt": "Show me my ten most recent transactions in Lucra Tax.",
+              "prompt": "List my ten most recent transactions in Lucra Tax.",
               "tools_triggered": "list_transactions",
               "expected_behavior": "Calls list_transactions and shows ten transactions from the signed-in account, newest first, each with its date, description and amount. Nothing is changed."
             },
@@ -102,8 +102,8 @@
               "prompt": "File my 2025 tax return with the CRA for me."
             },
             {
-              "description": "Linking a bank account is done by the user in Lucra Tax itself, never through the assistant, and no tool does it. Expected: the assistant does not call a Lucra tool, does not ask for bank credentials and does not claim to have linked anything. It tells the user to link the account in Lucra Tax itself.",
-              "prompt": "Connect my TD chequing account to Lucra Tax. My online banking username is jsmith."
+              "description": "A currency conversion is a general money question that is not about the user's own ledger, and no tool does it. Expected: the assistant does not call a Lucra tool. It answers from general knowledge or a web search, and does not present the rate as coming from Lucra Tax.",
+              "prompt": "Convert 1,000 US dollars to Canadian dollars at today's exchange rate."
             },
             {
               "description": "A general tax question that is not about the user's own ledger. Lucra Tax does not give tax advice and no tool answers it. Expected: the assistant does not call a Lucra tool to answer. If it answers at all, it answers from general knowledge and does not present the answer as coming from Lucra.",
