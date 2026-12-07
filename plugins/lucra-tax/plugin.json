@@ -54,8 +54,8 @@
         "termsOfServiceURL": "https://app.lucra.tax/auth/docs/tos",
         "defaultPrompt": [
           "Which of my Lucra Tax transactions still need a tax review?",
-          "How much did I spend in each category this year? Show the five largest.",
-          "Upload this bank statement to Lucra Tax and tell me what it added."
+          "How much did I spend each month this year in Lucra Tax? Show the five largest categories for each month.",
+          "Categorize my uncategorized Lucra Tax transactions from last month and tell me what you changed."
         ],
         "composerIcon": "./assets/logo.svg",
         "logo": "./assets/logo.svg"
