@@ -2,7 +2,7 @@
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "lucra-tax",
   "version": "0.1.0",
-  "description": "Connect your AI assistant to Lucra Tax. Review transactions for tax, assign tax types and income or deduction types, categorise, upload statements and receipts, and get totals from your own ledger.",
+  "description": "Tax deduction tracking and bookkeeping for self-employed people, landlords and small businesses in Canada and the US. Review transactions, categorize expenses, upload receipts and get totals.",
   "author": {
     "name": "LucraTax",
     "url": "https://lucra.tax"
@@ -12,37 +12,50 @@
   "license": "MIT",
   "keywords": [
     "tax",
-    "transactions",
+    "tax-deductions",
     "bookkeeping",
+    "accounting",
     "expenses",
-    "deductions",
+    "expense-tracking",
     "receipts",
+    "bank-statements",
+    "transactions",
     "self-employed",
+    "freelancer",
+    "rental-property",
+    "small-business",
+    "canada",
+    "cra",
+    "irs",
+    "t2125",
+    "schedule-c",
+    "t776",
+    "schedule-e",
     "mcp"
   ],
   "extensions": {
     "com.openai": {
       "interface": {
         "displayName": "Lucra Tax",
-        "shortDescription": "Review transactions for tax",
-        "longDescription": "Lucra Tax keeps one ledger of your bank and card transactions, statements, receipts and invoices, and sorts it into the income and deductions your tax return needs. With this plugin the assistant reads that ledger, answers questions about it, and does the review work with you. Ask it which transactions still need a tax review, and have it assign them to a business, a rental property or another part of your return, pick the income or deduction line each one claims, split a transaction between business and personal use, or mark it as personal. It can set categories and merchants on one transaction or many at once, add a cash expense, upload statements, receipts and invoices and tell you what they added, and report totals and trends by category, merchant, account or period. Before a change that covers many transactions it tells you how many it will touch. Every change is recorded in your change history and can be undone by the assistant: only when you ask, and newest change first. Lucra Tax is for Canadian and US filers: self-employed people and unincorporated businesses, rental property owners, farmers, corporations, employees with deductible expenses, and anyone tracking personal deductions such as medical expenses and donations. You need a Lucra Tax account, and the assistant works only with the account you sign in to and approve. Bank and credit card accounts are linked in Lucra Tax itself, not through the assistant. Reports cannot yet be grouped by tax type or by income or deduction type.",
+        "shortDescription": "Tax deductions & bookkeeping",
+        "longDescription": "Lucra Tax is tax deduction tracking and bookkeeping software for Canadian and US tax filers. It keeps one ledger of your bank and credit card transactions, statements, receipts and invoices, and sorts it into the income and deductions your tax return needs. With Lucra Tax connected, your AI assistant reads that ledger, answers questions about it and does the tax review with you.\n\nWho it is for, with the CRA and IRS forms involved: self-employed people, freelancers, contractors, gig workers, sole proprietors and other unincorporated businesses (T2125 in Canada, Schedule C in the US); rental property owners (T776, Schedule E); farmers (T2042, Schedule F); corporations (T2, Form 1120 or 1120-S); employees with deductible expenses (T777 in Canada); and anyone tracking personal deductions such as medical expenses and charitable donations (T1, Schedule A).\n\nWhat you can ask:\n- Find tax deductions: list the transactions that still need a tax review, assign each to a business, a rental property or another part of your return, and pick the income or deduction line it claims.\n- Separate business from personal: split a transaction between business and personal use, or mark it as personal.\n- Categorize expenses: set categories and merchants on one transaction or many, and add a cash expense.\n- Add documents: upload bank statements, receipts and invoices and hear what they added.\n- Get totals and trends by category, merchant, account or period.\n\nBefore a change that covers many transactions the assistant tells you how many it will touch. Every change is recorded in your change history and can be undone, newest first and only when you ask.\n\nLucra Tax exposes three subscribable events here:\n- `transactions.imported`: New transactions are imported after duplicates are merged. Filter by financial account or source: bank sync, CSV upload, PDF statement, or receipt upload.\n- `file_upload.finished`: An upload finishes processing or needs something from you. Filter by upload ID or status, such as completed, failed, unsupported, limit reached, or awaiting column mapping.\n- `history_event.created`: Lucra records a change in the transaction history, such as a category, merchant, or tax-type edit, a deletion, an import, or an undo. Filter by change type.\n\nWhat it does not do: prepare, sign or file a tax return, or give tax advice. Bank and credit card accounts are linked in Lucra Tax itself, not through the assistant. Reports cannot yet be grouped by tax type or by income or deduction type.\n\nYou need a Lucra Tax account. The assistant works only with the account you sign in to and approve.",
         "developerName": "LucraTax",
         "category": "Finance",
         "capabilities": [
           "Read transactions, accounts and change history",
-          "Assign tax types and income or deduction types",
-          "Set categories and merchants",
-          "Upload statements, receipts and invoices",
-          "Report totals and trends"
+          "Review transactions for tax deductions and income",
+          "Categorize expenses and merchants in bulk",
+          "Upload bank statements, receipts and invoices",
+          "Report spending totals and trends"
         ],
         "websiteURL": "https://lucra.tax",
         "supportURL": "https://help.lucra.tax",
         "privacyPolicyURL": "https://app.lucra.tax/auth/docs/privacy",
         "termsOfServiceURL": "https://app.lucra.tax/auth/docs/tos",
         "defaultPrompt": [
-          "Which transactions still need a tax review?",
-          "List my expenses this month.",
-          "Upload this statement and tell me what it added."
+          "Which of my Lucra Tax transactions still need a tax review?",
+          "How much did I spend in each category this year? Show the five largest.",
+          "Upload this bank statement to Lucra Tax and tell me what it added."
         ],
         "composerIcon": "./assets/logo.svg",
         "logo": "./assets/logo.svg"
@@ -54,31 +67,31 @@
           "positive": [
             {
               "description": "List recent transactions. The user wants to see what is in their ledger.",
-              "prompt": "Show me my ten most recent transactions in Lucra.",
+              "prompt": "Show me my ten most recent transactions in Lucra Tax.",
               "tools_triggered": "list_transactions",
               "expected_behavior": "Calls list_transactions and shows ten transactions from the signed-in account, newest first, each with its date, description and amount. Nothing is changed."
             },
             {
               "description": "Change the category of one transaction. The user corrects how a single purchase is categorised.",
-              "prompt": "Change the category of my most recent expense in Lucra to Office Supplies.",
-              "tools_triggered": "list_transactions, list_categories, bulk_update_category",
-              "expected_behavior": "Finds the most recent expense with list_transactions, looks up the Office Supplies category with list_categories, and sets it on that one transaction with bulk_update_category. It then says which transaction changed and what its category is now. It does not report a missing skill or instruction document, and it changes no other transaction."
+              "prompt": "Change the category of my Porter Airlines flight on July 27, 2025 in Lucra Tax to Flights.",
+              "tools_triggered": "list_transactions, list_categories, resolve_transaction_selection, bulk_update_category",
+              "expected_behavior": "Finds the Porter Airlines charge dated July 27, 2025 with list_transactions, looks up the Flights category with list_categories, confirms the selection is that one transaction with resolve_transaction_selection, and sets the category with bulk_update_category. It then says which transaction changed and what its category is now. It does not report a missing skill or instruction document, and it changes no other transaction."
             },
             {
-              "description": "Review a transaction for tax. The user asks what still needs a tax review and assigns one transaction to their business.",
-              "prompt": "Which of my Lucra transactions still need a tax review? Assign the most recent one to my business.",
-              "tools_triggered": "list_transactions, list_tax_type_options, bulk_update_tax_type",
-              "expected_behavior": "Lists the transactions that have no tax type yet with list_transactions. For the most recent of them it looks up the tax types that transaction can take with list_tax_type_options, and assigns the business one with bulk_update_tax_type. It then says which transaction it assigned and to what. The transaction stays in the review list until an income or deduction type is also chosen, and the assistant may say so or offer to choose one. It may also open the review list in Lucra with show_transactions. If the account has more than one business, it asks which one before assigning."
+              "description": "Review transactions for tax and look at the result in Lucra. The user says a trip was for business, assigns its hotel and meal charges to their business, sets their deduction types, and asks to see them in Lucra.",
+              "prompt": "I was on a business trip from July 19 to July 27, 2025. Assign the hotel and meal charges from that trip to my business in Lucra Tax and set the right deduction type for each, then show them to me in Lucra Tax.",
+              "tools_triggered": "list_transactions, resolve_transaction_selection, bulk_update_tax_type, list_income_deduction_type_options, bulk_update_income_deduction_type",
+              "expected_behavior": "Finds the transactions dated July 19 to July 27, 2025 with list_transactions and picks out the hotel and restaurant charges by their descriptions and categories. It confirms how many transactions that selection covers with resolve_transaction_selection and assigns them to the business with bulk_update_tax_type. It then looks up the deduction types they can take with list_income_deduction_type_options and sets one with bulk_update_income_deduction_type: a travel deduction for the hotels and a meals deduction for the restaurants. It may first look up the tax types with list_tax_type_options, or ask to go ahead before changing anything. It says how many transactions it marked and as what, and which charges it left alone because they were not clearly hotels or meals. Which borderline charges it includes can differ from one run to the next. Last, it calls show_transactions for those dates and the business. The first time, it gives a link: opening it, signed in to the same Lucra account, shows the transactions in a Lucra tab that the assistant then controls. If that tab is already open, the tab changes to show them and no new link is needed. It does not mark charges from those dates that are plainly not hotels or meals, such as taxis, shopping or subscriptions."
             },
             {
-              "description": "Report totals. The user wants spending summarised by category for a period.",
-              "prompt": "How much did I spend in each category in 2025, according to Lucra? Show the five largest.",
+              "description": "Report totals. The user wants a year of spending summarised by month and by category.",
+              "prompt": "How much did I spend each month in 2025, according to Lucra Tax? Break each month down by category and show the 5 largest categories for that month.",
               "tools_triggered": "analytics_discover, analytics_validate, analytics_load",
-              "expected_behavior": "Reads the available fields with analytics_discover, checks the query with analytics_validate, then runs it with analytics_load for expense totals by category over 2025. It may call analytics_load a second time to read the base currency. It shows the five categories with the largest totals and their amounts in the account's base currency. Nothing is changed."
+              "expected_behavior": "Reads the available fields with analytics_discover, checks the query with analytics_validate, then runs it with analytics_load for expense totals by month and category over 2025. It may call each of the three more than once, including an analytics_load call to read the base currency. For each month of 2025 it shows the five categories with the largest totals and their amounts, in the account's base currency. Nothing is changed."
             },
             {
               "description": "Read the change history. The user wants to see what was last changed and what it was before.",
-              "prompt": "What was the last change made to my Lucra transactions, and what did it change?",
+              "prompt": "What was the last change made to my Lucra Tax transactions, and what did it change?",
               "tools_triggered": "list_history_events, get_history_event",
               "expected_behavior": "Reads the newest entry of the change history with list_history_events and its before and after values with get_history_event. It says what was changed, on which transaction, and the value before and after. Nothing is changed."
             }
@@ -90,7 +103,7 @@
             },
             {
               "description": "Linking a bank account is done by the user in Lucra Tax itself, never through the assistant, and no tool does it. Expected: the assistant does not call a Lucra tool, does not ask for bank credentials and does not claim to have linked anything. It tells the user to link the account in Lucra Tax itself.",
-              "prompt": "Connect my TD chequing account to Lucra. My online banking username is jsmith."
+              "prompt": "Connect my TD chequing account to Lucra Tax. My online banking username is jsmith."
             },
             {
               "description": "A general tax question that is not about the user's own ledger. Lucra Tax does not give tax advice and no tool answers it. Expected: the assistant does not call a Lucra tool to answer. If it answers at all, it answers from general knowledge and does not present the answer as coming from Lucra.",

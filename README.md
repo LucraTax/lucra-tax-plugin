@@ -245,7 +245,7 @@ Build the ZIP with:
 node scripts/build-zip.mjs <path to a lucra.money checkout>
 ```
 
-It runs the three checks above, with `--release`, and writes `dist/lucra-tax-<version>.zip` with `plugin.json` at the top of the archive. `--draft` allows placeholders, for a draft upload made before the video exists.
+It runs the three checks above, with `--release`, and writes `dist/lucra-tax-<version>.zip` with `plugin.json` at the top of the archive. `--draft` allows placeholders, for a draft upload made before the video exists, and leaves a placeholder `demo_recording_url` out of the ZIP.
 
 Upload it at [platform.openai.com/plugins](https://platform.openai.com/plugins) through "With MCP". The MCP server has to be in the first ZIP: it cannot be added to a skills-only plugin later. The portal then shows a domain-verification token. Lucra Tax serves it at `https://app.lucra.tax/.well-known/openai-apps-challenge` once it is set as the `OPENAI_APPS_CHALLENGE_TOKEN` variable of the production Worker in `lucra.money` (`frontend/wrangler.jsonc`) and deployed.
 
