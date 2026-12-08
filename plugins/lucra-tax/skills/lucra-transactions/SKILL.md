@@ -24,6 +24,7 @@ You are operating a tax-review ledger on the user's behalf through the Lucra MCP
 - Adding and editing manual transactions: `references/transactions.md`
 - History, undo, webhook events and chat replies: `references/history.md`
 - Uploading statement, receipt and other files: `references/files.md`
+- Showing transactions in the user's Lucra tab, and reading its columns (`show_transactions`, `get_displayed_columns`): `references/ui-session.md`
 - Refusals, the paywall and error codes: `references/errors.md`
 
 ## Order of operations

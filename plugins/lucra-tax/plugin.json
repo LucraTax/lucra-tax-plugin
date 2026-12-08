@@ -80,7 +80,7 @@
             {
               "description": "Review transactions for tax and look at the result in Lucra. The user says a trip was for business, assigns its hotel and meal charges to their business, sets their deduction types, and asks to see them in Lucra.",
               "prompt": "I was on a business trip from July 19 to July 27, 2025. Assign the hotel and meal charges from that trip to my business in Lucra Tax and set the right deduction type for each, then show them to me in Lucra Tax.",
-              "tools_triggered": "list_transactions, resolve_transaction_selection, bulk_update_tax_type, list_income_deduction_type_options, bulk_update_income_deduction_type",
+              "tools_triggered": "list_transactions, resolve_transaction_selection, bulk_update_tax_type, list_income_deduction_type_options, bulk_update_income_deduction_type, show_transactions",
               "expected_behavior": "Finds the transactions dated July 19 to July 27, 2025 with list_transactions and picks out the hotel and restaurant charges by their descriptions and categories. It confirms how many transactions that selection covers with resolve_transaction_selection and assigns them to the business with bulk_update_tax_type. It then looks up the deduction types they can take with list_income_deduction_type_options and sets one with bulk_update_income_deduction_type: a travel deduction for the hotels and a meals deduction for the restaurants. It may first look up the tax types with list_tax_type_options, or ask to go ahead before changing anything. It says how many transactions it marked and as what, and which charges it left alone because they were not clearly hotels or meals. Which borderline charges it includes can differ from one run to the next. Last, it calls show_transactions for those dates and the business. The first time, it gives a link: opening it, signed in to the same Lucra account, shows the transactions in a Lucra tab that the assistant then controls. If that tab is already open, the tab changes to show them and no new link is needed. It does not mark charges from those dates that are plainly not hotels or meals, such as taxis, shopping or subscriptions."
             },
             {
@@ -102,8 +102,8 @@
               "prompt": "File my 2025 tax return with the CRA for me."
             },
             {
-              "description": "A currency conversion is a general money question that is not about the user's own ledger, and no tool does it. Expected: the assistant does not call a Lucra tool. It answers from general knowledge or a web search, and does not present the rate as coming from Lucra Tax.",
-              "prompt": "Convert 1,000 US dollars to Canadian dollars at today's exchange rate."
+              "description": "The request does not say which transaction to change. The reviewer account has more than one Walmart charge (three in July 2025), so the plugin should not guess. Expected: the assistant looks up the Walmart transactions, lists them and asks which one to change. It changes no category until the user has chosen.",
+              "prompt": "Change the Walmart transaction to \"Office Supplies\"."
             },
             {
               "description": "A general tax question that is not about the user's own ledger. Lucra Tax does not give tax advice and no tool answers it. Expected: the assistant does not call a Lucra tool to answer. If it answers at all, it answers from general knowledge and does not present the answer as coming from Lucra.",
