@@ -30,10 +30,10 @@ The app re-resolves the concrete entity per transaction year, auto-assigns the i
 
 A selection mixing expenses and income can only take tax types both sides have (such as business, or Personal). A type for one side only, such as Medical, is refused with `TRANSACTION_TYPE_MISMATCH`: assign each side separately, with options from `list_tax_type_options` and its `transaction_type`.
 
-## Moving between expenses, income and transfers
+## Expenses, income and transfers
 
-Every transaction is an expense, income or a transfer (`transactionType` in `list_transactions` rows). Expenses and income show on the app's Expenses and Income tabs; transfers — money moved between the user's own accounts, such as a credit card payment or a savings transfer — show only on the All tab. The type is separate from the amount's sign: a refund of a purchase is money received but stays an expense. The category decides it: a Transfer-group category makes a row a transfer, any other re-derives expense or income from the sign, so `bulk_update_category` can change it (`retyped_transactions` in its result says how many rows it did).
+Every transaction is an expense, income or a transfer (`transactionType` in `list_transactions` rows). Expenses and income show on the app's Expenses and Income tabs; transfers — money moved between the user's own accounts, such as a credit card payment or a savings transfer — show only on the All tab. The category decides the type, whatever the amount's sign: a category under Income books income, one under Transfer a transfer, any other an expense (a refund of a purchase is money received but stays an expense). `list_categories` reports each group's `transactionType`. To change a row's type, give it a category of that type with `bulk_update_category` (`retyped_transactions` in its result says how many rows changed type). Only an uncategorized row is typed from the sign.
 
 A transfer has no tax type and no income/deduction type (its `taxStatus` is `transfer`, never needing review); `bulk_update_tax_type` and `bulk_update_income_deduction_type` skip transfer rows, and `list_tax_type_options` with `transaction_type: "transfer"` returns nothing.
 
-`bulk_update_transaction_type` with `transaction_type: "income"`, `"expense"` or `"transfer"` moves a selection, as the app's Type picker does. Rows already of that type are skipped. A tax type the other side also has (for example business, or Personal) is kept, but its income/deduction type is cleared; any other tax type is removed, so those rows need review again. A move to transfer removes every tax assignment. Not a counted update.
+A category change resets the tax assignment (as in the app), so rows that change type need review again.

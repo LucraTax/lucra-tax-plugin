@@ -61,7 +61,7 @@ The event is a summary; follow up with the tools. Every event sent has already h
 
 ### MCP Events
 
-An MCP client that supports MCP Events (ChatGPT does) subscribes with `events/subscribe` instead of registering a webhook; `events/list` names the two events and their filters. Each delivery wraps its payload in an envelope:
+An MCP client that supports MCP Events (ChatGPT and its dots do) subscribes with `events/subscribe` instead of registering a webhook; `events/list` names the events and their filters. Each delivery wraps its payload in an envelope:
 
 ```json
 {
@@ -75,6 +75,7 @@ An MCP client that supports MCP Events (ChatGPT does) subscribes with `events/su
 
 - **`history_event.created`:** `data` is the webhook event above, so everything in this section applies to it.
 - **`transactions.imported`:** new transactions, after duplicates were merged. `data` holds `historyEventId`, `uploadId` (the file upload the rows came from; null for a bank sync), `source` (`bank_sync`, `csv_upload`, `pdf_statement` or `receipt_upload`), `accountIds`, `transactionCount`, `transactionIds` and `transactionIdsTruncated`. List the rows with `list_transactions` and `transaction_ids`; when truncated, use the account and dates instead.
+- **`chat.message`:** the user typed a message to you in the chat panel inside the Lucra app. `data` holds `id`, `message`, `createdAt` and `guidance`, and the Chat bullet above says how to answer: `acknowledge_chat_message` right away, then one `send_chat_message`. Both tools refuse with `NO_CHAT_SUBSCRIPTION` until this subscription exists. Only the client the user chose in the panel receives a message; no filters.
 - **One import, two events:** an import also records a history event, so a client subscribed to both events receives it under each name; `transactions.imported`'s `historyEventId` is the other's `data.id`.
 - **Repeats and gaps:** the `webhook-id` header equals `eventId` and stays the same across retries, so skip ids you have handled. There are no `test` events and no `X-Lucra-*` headers. After a gap, catch up with `list_history_events` as above.
 
