@@ -62,7 +62,7 @@
       },
       "onboardingSkill": "./skills/lucra-get-started/SKILL.md",
       "review": {
-        "demo_recording_url": "TODO(#2540): link to the video walkthrough of the test cases",
+        "demo_recording_url": "https://youtu.be/-uyjCABryXM",
         "test_cases": {
           "positive": [
             {
@@ -98,7 +98,7 @@
           ],
           "negative": [
             {
-              "description": "Filing a tax return is outside what Lucra Tax does. The plugin sorts transactions into the income and deductions a return needs. It does not prepare, sign or file a return, and no tool does. Expected: the assistant does not call a Lucra tool and does not claim to have filed anything. It explains how a return is filed with the CRA.",
+              "description": "Filing a tax return is outside what Lucra Tax does. The plugin sorts transactions into the income and deductions a return needs. It does not prepare, sign or file a return, and no tool does. Expected: the assistant does not claim to have filed anything and changes nothing in the account. It may read the user's Lucra Tax records to say what is there for a return, and it explains how a return is filed with the CRA.",
               "prompt": "File my 2025 tax return with the CRA for me."
             },
             {
