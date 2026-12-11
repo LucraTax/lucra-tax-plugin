@@ -73,7 +73,7 @@ Tax type, income or deduction type and category changes count toward the free re
 - Set the category on one transaction or on many at once.
 - Find merchants you already have transactions with, search Lucra's merchant catalog, and create a merchant that is not in it yet. A new merchant is looked up by brand so it gets its logo and a default category when the brand is known.
 - Assign a merchant to a group of transactions. The category follows the one you last used for that merchant.
-- Mark transactions as an expense, income, or a transfer between your own accounts.
+- Move a transaction between expense, income and transfer by giving it a category of that kind. A category under Income makes it income, one under Transfer makes it a transfer between your own accounts, and any other makes it an expense.
 - Before a change that selects transactions by filter, the assistant can check how many transactions it will touch and tell you first.
 
 ### Add and edit transactions
