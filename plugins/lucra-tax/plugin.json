@@ -61,6 +61,9 @@
         "logo": "./assets/logo.png"
       },
       "onboardingSkill": "./skills/lucra-get-started/SKILL.md",
+      "publication": {
+        "release_notes": "First release. Connects ChatGPT to a Lucra Tax account to read transactions, accounts and change history, review transactions for tax deductions and income, categorize expenses and merchants, upload bank statements, receipts and invoices, report totals and trends, and undo changes."
+      },
       "review": {
         "demo_recording_url": "https://youtu.be/-uyjCABryXM",
         "test_cases": {
