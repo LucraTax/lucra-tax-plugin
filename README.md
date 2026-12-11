@@ -131,8 +131,6 @@ What a report can be built from:
 
 The assistant first asks Lucra what data is available, and Lucra checks each request and suggests a correction when it does not fit, so reports are not built on guessed field names.
 
-Reports do not group by tax type or by income or deduction type yet. To see what is claimed under a tax type, the assistant lists the transactions with that filter instead.
-
 ## Getting your data into Lucra Tax
 
 You can load transactions in Lucra Tax before or after connecting an assistant:
@@ -184,78 +182,9 @@ Every assistant you have connected is listed on the Integrations page in Lucra T
 - The assistant works only with the account you signed in to and approved.
 - Changes the assistant makes appear in your change history alongside your own, and they can be undone, by the assistant or by you in Lucra.
 
-## Repository layout
+## Maintaining this repository
 
-```text
-.cursor-plugin/marketplace.json     marketplace manifest (Cursor)
-plugins/lucra-tax/                  the Lucra Tax plugin
-  plugin.json                       plugin manifest, read by Cursor and ChatGPT
-  mcp.json                          the Lucra MCP server
-  skills/lucra-get-started/         onboarding skill
-  skills/lucra-transactions/        how to review and edit transactions (a copy, see below)
-  assets/logo.svg                   logo
-scripts/validate-template.mjs       Cursor manifest and frontmatter checks
-scripts/validate-package.mjs        ChatGPT package checks
-scripts/sync-skills.mjs             copies the packaged skills from their source
-scripts/build-zip.mjs               builds the ZIP that is uploaded to ChatGPT
-```
-
-This repository was generated from [cursor/plugin-template](https://github.com/cursor/plugin-template). Validate a change before opening a pull request:
-
-```bash
-node scripts/validate-template.mjs
-node scripts/validate-package.mjs
-```
-
-Listing copy for ChatGPT that is not written yet is marked `TODO` in `plugin.json`. The package check lists those fields as a reminder. Before a submission, run it with `--release`, which fails while any remain:
-
-```bash
-node scripts/validate-package.mjs --release
-```
-
-### One manifest for Cursor and ChatGPT
-
-`plugin.json` and `mcp.json` are in the [Agent Plugins](https://agent-plugins.org) format, which both Cursor and ChatGPT read, so there is one copy of each. ChatGPT's listing details sit in `plugin.json` under `extensions.com.openai`, which Cursor ignores. The format has no logo field, so Cursor takes the logo from the plugin's entry in `.cursor-plugin/marketplace.json`.
-
-The ChatGPT submission is a ZIP of `plugins/lucra-tax/`, so that folder holds no lifecycle hooks and no app references, which ChatGPT does not accept.
-
-### The transactions skill is a copy
-
-`skills/lucra-transactions/` is copied from Lucra's application repository, where the MCP server serves the same files. Do not edit it here. Change the source, then run:
-
-```bash
-node scripts/sync-skills.mjs <path to a lucra.money checkout>
-```
-
-Before a submission, confirm the copy still matches the source:
-
-```bash
-node scripts/sync-skills.mjs --check <path to a lucra.money checkout>
-```
-
-### The ChatGPT package
-
-ChatGPT's review needs three things in `plugin.json` under `extensions.com.openai.review`: five positive test cases, three negative ones, and `demo_recording_url`, a link to a video that walks through them. A positive case names the tools it should call in `tools_triggered`, as one comma-separated string. A negative case says in its `description` why the request should not be completed and what the assistant should do instead. Run every case against the reviewer account before submitting, because a case that does not reproduce is a reason for rejection.
-
-The reviewer account's sign-in details are typed into the portal's Review details form. They never go in `plugin.json` or anywhere else in this repository.
-
-Build the ZIP with:
-
-```bash
-node scripts/build-zip.mjs <path to a lucra.money checkout>
-```
-
-It runs the three checks above, with `--release`, and writes `dist/lucra-tax-<version>.zip` with `plugin.json` at the top of the archive. `--draft` allows placeholders, for a draft upload made before the video exists, and leaves a placeholder `demo_recording_url` out of the ZIP.
-
-The ZIP's `mcp.json` differs from the one in the repository. ChatGPT requires the server's sign-in settings in the package, and Hermes Agent drops a server entry that carries any field besides `type`, `url` and `headers`. So the settings are kept in `scripts/openai-mcp-auth.json` and added to the ZIP's copy only. Change the sign-in addresses there, never in `plugins/lucra-tax/mcp.json`.
-
-Upload it at [platform.openai.com/plugins](https://platform.openai.com/plugins) through "With MCP". The MCP server has to be in the first ZIP: it cannot be added to a skills-only plugin later. The portal then shows a domain-verification token. Lucra Tax serves it at `https://app.lucra.tax/.well-known/openai-apps-challenge` once it is set as the `OPENAI_APPS_CHALLENGE_TOKEN` variable of the production Worker in `lucra.money` (`frontend/wrangler.jsonc`) and deployed.
-
-### Releases
-
-The version is a [semantic version](https://semver.org), and it is set in `plugin.json`. Raise it for every change that is submitted to a marketplace, and tag the commit that was submitted `v<version>`.
-
-Any change to a skill file needs a new ZIP and a new review by ChatGPT before it reaches ChatGPT users, so batch skill changes into a release instead of submitting each one. Changes to the tools the MCP server offers do not need a new ZIP.
+The repository layout, the checks to run before a pull request, how the ChatGPT package is built and how releases are numbered are in [MAINTAINING.md](MAINTAINING.md).
 
 ## Licence
 
