@@ -57,8 +57,8 @@
           "How much did I spend each month this year in Lucra Tax? Show the five largest categories for each month.",
           "Categorize my uncategorized Lucra Tax transactions from last month and tell me what you changed."
         ],
-        "composerIcon": "./assets/logo.svg",
-        "logo": "./assets/logo.svg"
+        "composerIcon": "./assets/logo.png",
+        "logo": "./assets/logo.png"
       },
       "onboardingSkill": "./skills/lucra-get-started/SKILL.md",
       "review": {
