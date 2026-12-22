@@ -37,3 +37,7 @@ Every transaction is an expense, income or a transfer (`transactionType` in `lis
 A transfer has no tax type and no income/deduction type (its `taxStatus` is `transfer`, never needing review); `bulk_update_tax_type` and `bulk_update_income_deduction_type` skip transfer rows, and `list_tax_type_options` with `transaction_type: "transfer"` returns nothing.
 
 A category change resets the tax assignment (as in the app), so rows that change type need review again.
+
+## Together with other fields
+
+`bulk_edit_transactions` takes the same `tax_type` (`assignments` or `clear`) together with `merchant_id`, `category_id` and `income_deduction_type`, applied merchant → category → tax type → income/deduction type in one undoable change. The tax type is checked against the rows as the category (or the merchant's category) leaves them: one that does not fit their direction is refused with `TAX_TYPE_TYPE_MISMATCH`, and a transfer category with a tax field with `TRANSFER_TAKES_NO_TAX`. Nothing is changed when a call is refused.

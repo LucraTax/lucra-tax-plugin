@@ -71,6 +71,7 @@ Tax type, income or deduction type and category changes count toward the free re
 ### Categorise and clean up
 
 - Set the category on one transaction or on many at once.
+- Set the merchant, category, tax type and income or deduction type together in one change, which is recorded and undone as one.
 - Find merchants you already have transactions with, search Lucra's merchant catalog, and create a merchant that is not in it yet. A new merchant is looked up by brand so it gets its logo and a default category when the brand is known.
 - Assign a merchant to a group of transactions. The category follows the one you last used for that merchant.
 - Move a transaction between expense, income and transfer by giving it a category of that kind. A category under Income makes it income, one under Transfer makes it a transfer between your own accounts, and any other makes it an expense.
@@ -118,13 +119,14 @@ Ask for a report in plain words:
 - "Show me my top five expenses by merchant in the past year."
 - "Chart my income and expenses by quarter for the last two years."
 - "Which account do I spend the most from, and on what?"
+- "What are my business deductions for 2025, by deduction type?"
 - "How many transactions still have no receipt, by month?"
 - "What did I spend in US dollars this year, converted to Canadian dollars?"
 
 What a report can be built from:
 
 - **What is measured:** the number of transactions, their total in the currency each was made in, or their total converted to your base currency (CAD for a Canadian account, USD for a US one).
-- **How it is grouped:** by category, by category group, by merchant, by account or institution, by expense, income or transfer, by currency, by receipt status, or by where the transaction came from (bank connection, statement, receipt, manual entry). Groupings can be combined, such as category within account.
+- **How it is grouped:** by category, by category group, by merchant, by account or institution, by expense, income or transfer, by currency, by receipt status, or by where the transaction came from (bank connection, statement, receipt, manual entry), or by tax: tax type, income or deduction type, and the business, rental property or employer it belongs to. A transaction split between tax types counts in each one by its share, so totals by tax type add up. Groupings can be combined, such as category within account.
 - **Over what time:** any date range, as one total or as a series by day, week, month, quarter or year, with empty periods filled in.
 - **Which transactions:** filtered by any of the above, by amount or by description.
 - **How it is ranked:** sorted by any figure and cut to the top or bottom few, which is how "top five merchants" is answered.
