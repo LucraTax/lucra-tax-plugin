@@ -36,7 +36,7 @@ Every transaction is an expense, income or a transfer (`transactionType` in `lis
 
 A transfer has no tax type and no income/deduction type (its `taxStatus` is `transfer`, never needing review); `bulk_update_tax_type` and `bulk_update_income_deduction_type` skip transfer rows, and `list_tax_type_options` with `transaction_type: "transfer"` returns nothing.
 
-A category change resets the tax assignment (as in the app), so rows that change type need review again.
+A category change keeps the tax assignment unless it switches the row between expense and income (as in the app); then whatever no longer fits is cleared, so rows that change type may need review again.
 
 ## Together with other fields
 

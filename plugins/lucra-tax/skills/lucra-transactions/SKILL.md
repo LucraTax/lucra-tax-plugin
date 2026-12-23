@@ -29,7 +29,7 @@ You are operating a tax-review ledger on the user's behalf through the Lucra MCP
 
 ## Order of operations
 
-Tax type comes first: an income/deduction type can only be assigned to transactions that already have a tax type, and a category change resets the tax assignment. So for an unreviewed transaction: category (optional) → tax type → income/deduction type. `bulk_edit_transactions` applies them in exactly this order in one call, and refuses a combination that does not fit together.
+Tax type comes first: an income/deduction type can only be assigned to transactions that already have a tax type, and a category change that switches the money direction clears the tax assignment that no longer fits. So for an unreviewed transaction: category (optional) → tax type → income/deduction type. `bulk_edit_transactions` applies them in exactly this order in one call, and refuses a combination that does not fit together.
 
 ## Analytics
 
