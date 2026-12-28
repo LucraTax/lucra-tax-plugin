@@ -41,7 +41,7 @@ The event is a summary; follow up with the tools. Every event sent has already h
 - **Which rows:** `list_transactions` with `transaction_ids` set to the event's `transactionIds`. Rows a bank sync just added may still be deduplicating and not listed yet.
 - **Deleted rows:** `delete_transaction` keeps its rows as hidden tombstones the user's Undo button restores; `plaid_sync_removed`, `account_deletion` and `tax_year_deletion` remove their rows for good. Either way no tool can read those rows afterwards. These events carry `deletedTransactions` (date, amount, currency, description of up to 100 rows, read just before the delete); name the deleted transactions from it.
 - **What changed:** `get_history_event` with the event's `id` gives before and after for edits (category, tax type, income/deduction type, merchant, notes, details); for a delete or a merge it shows each row's status (`ready`, `merged`, `deleted`) before and after. Creates and bank syncs have no before/after; list the rows instead.
-- **Automatic changes:** `exchange_rate_update`, `description_match`, `merchant_category`, `auto_assign`, `tax_profile_reprocess`, `invoice_link`, `invoice_unlink`, `stripe_fee_import` and `interac_placeholder` are an audit trail of what an import, a sync, a rate refresh, a tax-profile change or an invoice did to the rows they list. They are never undoable and have no before/after; list the rows instead. The user cannot undo them from the app either, so never suggest it.
+- **Automatic changes:** `exchange_rate_update`, `description_match`, `merchant_category`, `auto_assign`, `tax_profile_reprocess`, `invoice_link`, `invoice_unlink`, `stripe_fee_import` and `transfer_placeholder` are an audit trail of what an import, a sync, a rate refresh, a tax-profile change or an invoice did to the rows they list. They are never undoable and have no before/after; list the rows instead. The user cannot undo them from the app either, so never suggest it.
 - **Many rows:** `transactionIds` holds at most 100 ids and `transactionCount` is the true total. When `transactionIdsTruncated` is true (a first bank sync, a tax-year deletion), summarise by count and use `list_transactions` with dates or the account for detail.
 - **Undo:** `type` is `undo`, `transactionIds` are the transactions it restored, and `undoneEventId` names the reverted event; call `get_history_event` on that id to see what was reverted. An undo that reaches you succeeded: failed undos are never sent.
 - **Test:** `type` is `test` when the user connects or tests the webhook. It is not a change: do what its `message` asks and nothing else.
@@ -61,7 +61,7 @@ The event is a summary; follow up with the tools. Every event sent has already h
 
 ### MCP Events
 
-An MCP client that supports MCP Events (ChatGPT does) subscribes with `events/subscribe` instead of registering a webhook; `events/list` names the two events and their filters. Each delivery wraps its payload in an envelope:
+An MCP client that supports MCP Events (ChatGPT and its dots do) subscribes with `events/subscribe` instead of registering a webhook; `events/list` names the events and their filters. Each delivery wraps its payload in an envelope:
 
 ```json
 {
@@ -75,6 +75,7 @@ An MCP client that supports MCP Events (ChatGPT does) subscribes with `events/su
 
 - **`history_event.created`:** `data` is the webhook event above, so everything in this section applies to it.
 - **`transactions.imported`:** new transactions, after duplicates were merged. `data` holds `historyEventId`, `uploadId` (the file upload the rows came from; null for a bank sync), `source` (`bank_sync`, `csv_upload`, `pdf_statement` or `receipt_upload`), `accountIds`, `transactionCount`, `transactionIds` and `transactionIdsTruncated`. List the rows with `list_transactions` and `transaction_ids`; when truncated, use the account and dates instead.
+- **`chat.message`:** the user typed a message to you in the chat panel inside the Lucra app. `data` holds `id`, `message`, `createdAt` and `guidance`, and the Chat bullet above says how to answer: `acknowledge_chat_message` right away, then one `send_chat_message`. Both tools refuse with `NO_CHAT_SUBSCRIPTION` until this subscription exists. Only the client the user chose in the panel receives a message; no filters.
 - **One import, two events:** an import also records a history event, so a client subscribed to both events receives it under each name; `transactions.imported`'s `historyEventId` is the other's `data.id`.
 - **Repeats and gaps:** the `webhook-id` header equals `eventId` and stays the same across retries, so skip ids you have handled. There are no `test` events and no `X-Lucra-*` headers. After a gap, catch up with `list_history_events` as above.
 

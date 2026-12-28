@@ -28,3 +28,7 @@ Only on the Canadian self-employment forms (T2125, T2042, T2121), business parki
 ## Filtering by income/deduction type
 
 The `list_transactions` filter `income_deduction_type_ids` uses a different id form, `taxType:taxMappingId` from `list_income_deduction_types`. Those ids are for finding rows, not for assigning.
+
+## With a tax type set in the same call
+
+To give rows a tax type and an income/deduction type together, call `list_income_deduction_type_options` with `assume: { tax_type }` (plus `transaction_type` when the same call changes the category's direction): it returns the options for that tax type instead of the rows' current one. Pass the chosen `tax_mapping_form_id` as `income_deduction_type` to `bulk_edit_transactions` with the `tax_type`. A form of another tax type is refused with `MAPPING_FORM_TAX_TYPE_MISMATCH`, one of the other direction with `MAPPING_FORM_TYPE_MISMATCH`.

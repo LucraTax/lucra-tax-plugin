@@ -26,6 +26,11 @@ The new transaction has no tax type; assign one afterwards if the user wants it 
 - Figures are in the receipt's currency: the transaction's foreign currency when it has one, else its own.
 - A tax left out keeps its figure; `null` clears it.
 
+`update_transaction_currency` corrects the currency of an unmatched receipt (a parsed receipt not yet matched to a bank transaction) that was read in the wrong currency.
+
+- The receipt's figures keep their value in the new currency (107.00 CAD becomes 107.00 USD) and are re-converted at the transaction's date; amount and date never change.
+- Any other transaction is refused with `NOT_EDITABLE`: a matched receipt takes its bank transaction's currency, and a manual entry changes currency through `update_transaction_detail`.
+
 ## Unmerge
 
 `unmerge_transaction` separates one merged transaction from the transaction it was merged into, like the detail pane's Unmerge button.

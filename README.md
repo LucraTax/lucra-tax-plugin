@@ -71,9 +71,10 @@ Tax type, income or deduction type and category changes count toward the free re
 ### Categorise and clean up
 
 - Set the category on one transaction or on many at once.
+- Set the merchant, category, tax type and income or deduction type together in one change, which is recorded and undone as one.
 - Find merchants you already have transactions with, search Lucra's merchant catalog, and create a merchant that is not in it yet. A new merchant is looked up by brand so it gets its logo and a default category when the brand is known.
 - Assign a merchant to a group of transactions. The category follows the one you last used for that merchant.
-- Mark transactions as an expense, income, or a transfer between your own accounts.
+- Move a transaction between expense, income and transfer by giving it a category of that kind. A category under Income makes it income, one under Transfer makes it a transfer between your own accounts, and any other makes it an expense.
 - Before a change that selects transactions by filter, the assistant can check how many transactions it will touch and tell you first.
 
 ### Add and edit transactions
@@ -118,20 +119,19 @@ Ask for a report in plain words:
 - "Show me my top five expenses by merchant in the past year."
 - "Chart my income and expenses by quarter for the last two years."
 - "Which account do I spend the most from, and on what?"
+- "What are my business deductions for 2025, by deduction type?"
 - "How many transactions still have no receipt, by month?"
 - "What did I spend in US dollars this year, converted to Canadian dollars?"
 
 What a report can be built from:
 
 - **What is measured:** the number of transactions, their total in the currency each was made in, or their total converted to your base currency (CAD for a Canadian account, USD for a US one).
-- **How it is grouped:** by category, by category group, by merchant, by account or institution, by expense, income or transfer, by currency, by receipt status, or by where the transaction came from (bank connection, statement, receipt, manual entry). Groupings can be combined, such as category within account.
+- **How it is grouped:** by category, by category group, by merchant, by account or institution, by expense, income or transfer, by currency, by receipt status, or by where the transaction came from (bank connection, statement, receipt, manual entry), or by tax: tax type, income or deduction type, and the business, rental property or employer it belongs to. A transaction split between tax types counts in each one by its share, so totals by tax type add up. Groupings can be combined, such as category within account.
 - **Over what time:** any date range, as one total or as a series by day, week, month, quarter or year, with empty periods filled in.
 - **Which transactions:** filtered by any of the above, by amount or by description.
 - **How it is ranked:** sorted by any figure and cut to the top or bottom few, which is how "top five merchants" is answered.
 
 The assistant first asks Lucra what data is available, and Lucra checks each request and suggests a correction when it does not fit, so reports are not built on guessed field names.
-
-Reports do not group by tax type or by income or deduction type yet. To see what is claimed under a tax type, the assistant lists the transactions with that filter instead.
 
 ## Getting your data into Lucra Tax
 
@@ -184,59 +184,9 @@ Every assistant you have connected is listed on the Integrations page in Lucra T
 - The assistant works only with the account you signed in to and approved.
 - Changes the assistant makes appear in your change history alongside your own, and they can be undone, by the assistant or by you in Lucra.
 
-## Repository layout
+## Maintaining this repository
 
-```text
-.cursor-plugin/marketplace.json     marketplace manifest (Cursor)
-plugins/lucra-tax/                  the Lucra Tax plugin
-  plugin.json                       plugin manifest, read by Cursor and ChatGPT
-  mcp.json                          the Lucra MCP server
-  skills/lucra-get-started/         onboarding skill
-  skills/lucra-transactions/        how to review and edit transactions (a copy, see below)
-  assets/logo.svg                   logo
-scripts/validate-template.mjs       Cursor manifest and frontmatter checks
-scripts/validate-package.mjs        ChatGPT package checks
-scripts/sync-skills.mjs             copies the packaged skills from their source
-```
-
-This repository was generated from [cursor/plugin-template](https://github.com/cursor/plugin-template). Validate a change before opening a pull request:
-
-```bash
-node scripts/validate-template.mjs
-node scripts/validate-package.mjs
-```
-
-Listing copy for ChatGPT that is not written yet is marked `TODO` in `plugin.json`. The package check lists those fields as a reminder. Before a submission, run it with `--release`, which fails while any remain:
-
-```bash
-node scripts/validate-package.mjs --release
-```
-
-### One manifest for Cursor and ChatGPT
-
-`plugin.json` and `mcp.json` are in the [Agent Plugins](https://agent-plugins.org) format, which both Cursor and ChatGPT read, so there is one copy of each. ChatGPT's listing details sit in `plugin.json` under `extensions.com.openai`, which Cursor ignores. The format has no logo field, so Cursor takes the logo from the plugin's entry in `.cursor-plugin/marketplace.json`.
-
-The ChatGPT submission is a ZIP of `plugins/lucra-tax/`, so that folder holds no lifecycle hooks and no app references, which ChatGPT does not accept.
-
-### The transactions skill is a copy
-
-`skills/lucra-transactions/` is copied from Lucra's application repository, where the MCP server serves the same files. Do not edit it here. Change the source, then run:
-
-```bash
-node scripts/sync-skills.mjs <path to a lucra.money checkout>
-```
-
-Before a submission, confirm the copy still matches the source:
-
-```bash
-node scripts/sync-skills.mjs --check <path to a lucra.money checkout>
-```
-
-### Releases
-
-The version is a [semantic version](https://semver.org), and it is set in `plugin.json`. Raise it for every change that is submitted to a marketplace, and tag the commit that was submitted `v<version>`.
-
-Any change to a skill file needs a new ZIP and a new review by ChatGPT before it reaches ChatGPT users, so batch skill changes into a release instead of submitting each one. Changes to the tools the MCP server offers do not need a new ZIP.
+The repository layout, the checks to run before a pull request, how the ChatGPT package is built and how releases are numbered are in [MAINTAINING.md](MAINTAINING.md).
 
 ## Licence
 

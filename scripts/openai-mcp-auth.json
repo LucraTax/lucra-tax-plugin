@@ -1,0 +1,9 @@
+{
+  "lucra": {
+    "type": "oauth",
+    "authorizationUrl": "https://app.lucra.tax/api/auth/oauth2/authorize",
+    "tokenUrl": "https://app.lucra.tax/api/auth/oauth2/token",
+    "registrationUrl": "https://app.lucra.tax/api/auth/oauth2/register",
+    "client": { "mode": "dcr" }
+  }
+}

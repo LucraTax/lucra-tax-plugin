@@ -12,3 +12,6 @@
 *.log
 tmp/
 temp/
+
+# Built ChatGPT packages
+dist/
