@@ -34,7 +34,7 @@ You sign in through your browser and approve the connection on a Lucra Tax page.
 Most apps open the sign-in the first time the assistant uses Lucra. In Hermes Agent, sign in once after installing and enabling the plugin:
 
 ```bash
-hermes mcp add lucra --url https://app.lucra.tax/mcp --auth oauth
+hermes mcp login lucra
 ```
 
 Then ask the assistant to "get started with Lucra".
