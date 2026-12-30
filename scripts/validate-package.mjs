@@ -4,6 +4,9 @@
 // (https://developers.openai.com/plugins/deploy/submission) that
 // validate-template.mjs does not cover: the root plugin.json in the Agent
 // Plugins format, the single remote MCP server, and what a ZIP may not contain.
+// It also checks that the copies Claude's plugin directory reads
+// (.claude-plugin/plugin.json and .mcp.json) say the same as plugin.json and
+// mcp.json.
 
 import { promises as fs } from "node:fs";
 import path from "node:path";
@@ -186,6 +189,56 @@ async function validateReview(pluginDir, manifestPath, openai) {
   }
 }
 
+// Claude's plugin directory (https://claude.com/docs/plugins/build) reads its
+// own two files: the manifest at .claude-plugin/plugin.json and the server file
+// .mcp.json, where a remote server's type is "http". They repeat what
+// plugin.json and mcp.json say, so every repeated value must be the same.
+// build-zip.mjs leaves hidden files out, so neither reaches the ChatGPT ZIP.
+async function validateClaudeCopies(pluginDir, manifest, mcp) {
+  const claudePath = path.join(pluginDir, ".claude-plugin", "plugin.json");
+  const claude = await readJson(claudePath);
+  if (claude && manifest) {
+    const ui = manifest.extensions?.["com.openai"]?.interface ?? {};
+    const expected = {
+      name: manifest.name,
+      displayName: ui.displayName,
+      version: manifest.version,
+      description: manifest.description,
+      author: manifest.author,
+      homepage: manifest.homepage,
+      repository: manifest.repository,
+      license: manifest.license,
+      keywords: manifest.keywords,
+      icon: ui.logo,
+      documentationUrl: ui.supportURL,
+      supportUrl: ui.supportURL,
+      privacyPolicyUrl: ui.privacyPolicyURL,
+      termsOfServiceUrl: ui.termsOfServiceURL,
+    };
+    for (const [field, value] of Object.entries(expected)) {
+      if (JSON.stringify(claude[field]) !== JSON.stringify(value)) {
+        errors.push(`${claudePath}: "${field}" must be the same as in plugin.json.`);
+      }
+    }
+    for (const field of Object.keys(claude)) {
+      if (!(field in expected)) {
+        errors.push(`${claudePath}: "${field}" is not a field this check knows. Add it to validate-package.mjs.`);
+      }
+    }
+  }
+
+  const claudeMcpPath = path.join(pluginDir, ".mcp.json");
+  const claudeMcp = await readJson(claudeMcpPath);
+  if (claudeMcp && mcp) {
+    const expected = Object.fromEntries(
+      Object.entries(mcp.mcpServers ?? {}).map(([name, server]) => [name, { type: "http", url: server.url }]),
+    );
+    if (JSON.stringify(claudeMcp) !== JSON.stringify({ mcpServers: expected })) {
+      errors.push(`${claudeMcpPath}: must list the servers of mcp.json with "type": "http" and the same "url", and nothing else.`);
+    }
+  }
+}
+
 async function validatePlugin(pluginDir) {
   const manifestPath = path.join(pluginDir, "plugin.json");
   const manifest = await readJson(manifestPath);
@@ -289,6 +342,8 @@ async function validatePlugin(pluginDir) {
       }
     }
   }
+
+  await validateClaudeCopies(pluginDir, manifest, mcp);
 
   // Not allowed in a ChatGPT ZIP: lifecycle hooks and app references.
   for (const forbidden of ["hooks", ".app.json"]) {

@@ -1,0 +1,41 @@
+{
+  "name": "lucra-tax",
+  "displayName": "Lucra Tax",
+  "version": "0.1.0",
+  "description": "Tax deduction tracking and bookkeeping for self-employed people, landlords and small businesses in Canada and the US. Review transactions, categorize expenses, upload receipts and get totals.",
+  "author": {
+    "name": "LucraTax",
+    "url": "https://lucra.tax"
+  },
+  "homepage": "https://lucra.tax",
+  "repository": "https://github.com/LucraTax/lucra-tax-plugin",
+  "license": "MIT",
+  "keywords": [
+    "tax",
+    "tax-deductions",
+    "bookkeeping",
+    "accounting",
+    "expenses",
+    "expense-tracking",
+    "receipts",
+    "bank-statements",
+    "transactions",
+    "self-employed",
+    "freelancer",
+    "rental-property",
+    "small-business",
+    "canada",
+    "cra",
+    "irs",
+    "t2125",
+    "schedule-c",
+    "t776",
+    "schedule-e",
+    "mcp"
+  ],
+  "icon": "./assets/logo.png",
+  "documentationUrl": "https://help.lucra.tax",
+  "supportUrl": "https://help.lucra.tax",
+  "privacyPolicyUrl": "https://app.lucra.tax/auth/docs/privacy",
+  "termsOfServiceUrl": "https://app.lucra.tax/auth/docs/tos"
+}

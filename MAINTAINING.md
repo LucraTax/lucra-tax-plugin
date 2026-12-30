@@ -7,14 +7,16 @@ Notes for whoever changes this repository: how it is laid out, how the packaged 
 ```text
 .cursor-plugin/marketplace.json     marketplace manifest (Cursor)
 plugins/lucra-tax/                  the Lucra Tax plugin
-  plugin.json                       plugin manifest, read by Cursor and ChatGPT
+  plugin.json                       plugin manifest, read by Cursor, ChatGPT and Hermes Agent
   mcp.json                          the Lucra MCP server
+  .claude-plugin/plugin.json        plugin manifest, read by Claude (a copy, see below)
+  .mcp.json                         the Lucra MCP server, read by Claude (a copy, see below)
   skills/lucra-get-started/         onboarding skill
   skills/lucra-transactions/        how to review and edit transactions (a copy, see below)
   assets/logo.svg                   logo (Cursor)
   assets/logo.png                   logo (ChatGPT)
 scripts/validate-template.mjs       Cursor manifest and frontmatter checks
-scripts/validate-package.mjs        ChatGPT package checks
+scripts/validate-package.mjs        ChatGPT package checks, and that Claude's copies match
 scripts/sync-skills.mjs             copies the packaged skills from their source
 scripts/build-zip.mjs               builds the ZIP that is uploaded to ChatGPT
 scripts/openai-mcp-auth.json        sign-in settings added to the ZIP only
@@ -33,11 +35,28 @@ Listing copy for ChatGPT that is not written yet is marked `TODO` in `plugin.jso
 node scripts/validate-package.mjs --release
 ```
 
-## One manifest for Cursor and ChatGPT
+## One manifest for Cursor, ChatGPT and Hermes Agent
 
-`plugin.json` and `mcp.json` are in the [Agent Plugins](https://agent-plugins.org) format, which both Cursor and ChatGPT read, so there is one copy of each. ChatGPT's listing details sit in `plugin.json` under `extensions.com.openai`, which Cursor ignores. The format has no logo field, so Cursor takes the logo from the plugin's entry in `.cursor-plugin/marketplace.json`.
+`plugin.json` and `mcp.json` are in the [Agent Plugins](https://agent-plugins.org) format, which Cursor, ChatGPT and Hermes Agent read, so there is one copy of each for those three. ChatGPT's listing details sit in `plugin.json` under `extensions.com.openai`, which Cursor ignores. The format has no logo field, so Cursor takes the logo from the plugin's entry in `.cursor-plugin/marketplace.json`.
 
 The ChatGPT submission is a ZIP of `plugins/lucra-tax/`, so that folder holds no lifecycle hooks and no app references, which ChatGPT does not accept.
+
+## Claude reads its own two files
+
+Claude's plugin directory accepts a plugin only with its manifest at `.claude-plugin/plugin.json`, and reads the server from `.mcp.json` with the type `http`, where the Agent Plugins format says `streamable-http`. So the plugin folder holds both pairs:
+
+- `.claude-plugin/plugin.json` repeats the name, version, description, author, links, licence and keywords from `plugin.json`. Its `displayName`, `icon` and the support, privacy and terms links come from `extensions.com.openai.interface`.
+- `.mcp.json` lists the same server at the same address as `mcp.json`. The address is also the one of the Lucra Tax connector listing in Claude's directory, so someone with both sees one set of tools.
+
+Change `plugin.json` or `mcp.json` first, then make the same change in the copy. `validate-package.mjs` fails while they differ. Both copies are hidden files, which `build-zip.mjs` leaves out of the ChatGPT ZIP, and Hermes Agent skips `.claude-plugin`. Do not add a `.cursor-plugin` folder beside them: Cursor would then ignore `plugin.json`.
+
+Check the Claude files with Claude Code's own command. It checks that the files are well formed, and runs part of the directory's checks:
+
+```bash
+claude plugin validate ./plugins/lucra-tax
+```
+
+The directory's submission form has a Validate button that checks the rest, such as the README, the licence and whether the name is taken. The SVG logo has no `DOCTYPE` line because the directory refuses an image that refers to an outside file.
 
 ## The transactions skill is a copy
 
