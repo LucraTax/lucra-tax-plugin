@@ -20,6 +20,7 @@ It does not prepare, sign or file a tax return, give tax advice, move money or l
 - `mcp.json`: the address of Lucra's hosted MCP server, `https://app.lucra.tax/mcp`.
 - `skills/`: two instruction files for the assistant, one for getting started and one for reviewing and editing transactions.
 - `plugin.json`: the manifest and listing details.
+- `.claude-plugin/plugin.json` and `.mcp.json`: the same manifest and server address in the form Claude reads.
 
 There is no program code. The package runs no shell commands and no background processes, and it sends no telemetry.
 
